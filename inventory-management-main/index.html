@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory & Order Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+        button {
+            cursor: pointer;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border: 1px solid #ccc;
+            max-width: 800px;
+            overflow-x: auto;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Inventory Management Demo</h2>
+
+<div class="section">
+    <h3>Get Inventory</h3>
+    <label>Product ID:</label><br>
+    <input type="number" id="inventoryProductId" value="1005"><br>
+    <button onclick="getInventory()">Get Inventory</button>
+</div>
+
+<div class="section">
+    <h3>Place Order</h3>
+    <label>Product ID:</label><br>
+    <input type="number" id="orderProductId" value="1005"><br>
+
+    <label>Quantity:</label><br>
+    <input type="number" id="orderQuantity" value="2"><br>
+
+    <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<h3>Response</h3>
+<pre id="response"></pre>
+
+<script>
+    function getInventory() {
+        const productId = document.getElementById("inventoryProductId").value;
+
+        fetch(`http://localhost:8080/inventory/${productId}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("response").textContent =
+                    JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById("response").textContent = err;
+            });
+    }
+
+    function placeOrder() {
+        const productId = document.getElementById("orderProductId").value;
+        const quantity = document.getElementById("orderQuantity").value;
+
+        fetch("http://localhost:8081/order", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                productId: Number(productId),
+                quantity: Number(quantity)
+            })
+        })
+        .then(async res => {
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch {
+                return text;
+            }
+        })
+        .then(data => {
+            document.getElementById("response").textContent =
+                typeof data === "string" ? data : JSON.stringify(data, null, 2);
+        })
+        .catch(err => {
+            document.getElementById("response").textContent = err;
+        });
+    }
+</script>
+
+</body>
+</html>
